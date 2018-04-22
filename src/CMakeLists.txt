@@ -250,6 +250,10 @@ if (NOT ZDOOM_USE_SSE2)
 	endif()
 endif()
 
+if( NOT X64 )
+	option( TC_USE_SSE2 "Use SSE2 instructions for truecolor, requires P4 or later CPU." ON )
+endif()
+
 CHECK_CXX_SOURCE_COMPILES("#include <ppl.h>
 	int main() { concurrency::parallel_for(0, 1, 1, [](int) { } ); }"
 	HAVE_PARALLEL_FOR)
@@ -353,6 +357,14 @@ if( ZD_CMAKE_COMPILER_IS_GNUCXX_COMPATIBLE )
 	if( NOT NO_STRIP )
 		set (CMAKE_EXE_LINKER_FLAGS_RELEASE "${CMAKE_EXE_LINKER_FLAGS_RELEASE} -s" )
 		set (CMAKE_EXE_LINKER_FLAGS_MINSIZEREL "${CMAKE_EXE_LINKER_FLAGS_MINSIZEREL} -s" )
+	endif()
+
+endif()
+
+if ( NOT TC_USE_SSE2 AND NOT X64 )
+	add_definitions( -DNO_SSE )
+	if ( MSVC )
+		set (CMAKE_CXX_FLAGS "/arch:IA32 /Oi- ${CMAKE_CXX_FLAGS}")
 	endif()
 endif()
 
@@ -1219,11 +1231,14 @@ if( ZD_CMAKE_COMPILER_IS_GNUCXX_COMPATIBLE )
 	# Need to enable intrinsics for these files.
 	if( SSE_MATTERS )
 		set_property( SOURCE
-			rendering/polyrenderer/poly_all.cpp
-			rendering/swrenderer/r_all.cpp
 			utility/palette.cpp
-			utility/x86.cpp
 			APPEND_STRING PROPERTY COMPILE_FLAGS " -msse2 -mmmx" )
+			if( TC_USE_SSE2 )
+				set_property( SOURCE
+					rendering/polyrenderer/poly_all.cpp
+					rendering/swrenderer/r_all.cpp
+					APPEND_STRING PROPERTY COMPILE_FLAGS " -msse2 -mmmx" )
+			endif()
 	endif()
 endif()
 

@@ -34,6 +34,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include "engineerrors.h"
 #include "x86.h"
 
 CPUInfo CPU;
@@ -225,6 +226,9 @@ FString DumpCPUInfo(const CPUInfo *cpu)
 		if (cpu->HyperThreading)	out += (" HyperThreading");
 		out += ("\n");
 	}
+#ifndef NO_SSE
+	if (!cpu->bSSE2)	I_Error ("SSE2 instructions not supported!");
+#endif
 	return out;
 }
 
