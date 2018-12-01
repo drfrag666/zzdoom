@@ -33,7 +33,7 @@ class StateProvider : Inventory native
 		if (ti) 
 		{
 			double ang = Angle - 90;
-			Vector2 ofs = AngleToVector(Spawnofs_xy);
+			Vector2 ofs = AngleToVector(ang, spawnofs_xy);
 			double shootangle = Angle;
 
 			if (flags & FPF_AIMATANGLE) shootangle += spawnangle;
