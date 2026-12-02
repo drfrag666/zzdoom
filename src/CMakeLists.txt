@@ -924,6 +924,7 @@ set (PCH_SOURCES
 	common/textures/formats/pngtexture.cpp
 	common/textures/formats/rawpagetexture.cpp
 	common/textures/formats/emptytexture.cpp
+	common/textures/formats/backdroptexture.cpp
 	common/textures/formats/shadertexture.cpp
 	common/textures/formats/tgatexture.cpp
 	common/textures/formats/worldtexture.cpp
