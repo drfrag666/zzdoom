@@ -53,6 +53,7 @@ class ListMenuItemPlayerDisplay : ListMenuItem
 	int mRandomClass;
 	int mRandomTimer;
 	int mClassNum;
+	int mTranslation;
 	Color mBaseColor;
 	Color mAddColor;
 
@@ -77,7 +78,18 @@ class ListMenuItemPlayerDisplay : ListMenuItem
 		mBaseColor = c1;
 		mAddColor = c2;
 
-		mBackdrop = TexMan.CheckForTexture("B@CKDROP", TexMan.Type_MiscPatch);	// The weird name is to avoid clashes with mods.
+		Translation trans;
+		for (int i = 0; i < 256; i++)
+		{
+			int r = c1.r + c2.r * i / 255;
+			int g = c1.g + c2.g * i / 255;
+			int b = c1.b + c2.b * i / 255;
+			trans.colors[i] = Color(255, r, g, b);
+		}
+		mTranslation = trans.AddTranslation();
+
+		mBackdrop = TexMan.CheckForTexture("PlayerBackdrop", TexMan.Type_MiscPatch);
+//		mBackdrop = TexMan.CheckForTexture("B@CKDROP", TexMan.Type_MiscPatch);	// The weird name is to avoid clashes with mods.
 		mPlayerClass = NULL;
 		mPlayerState = NULL;
 		mNoportrait = np;
@@ -340,7 +352,8 @@ class PlayerMenuPlayerDisplay : ListMenuItemPlayerDisplay
 		screen.DrawTexture(mBackdrop, false, x, y - 1,
 			DTA_DestWidth, NewPlayerMenu.PLAYERDISPLAY_W * CleanXfac_1,
 			DTA_DestHeight, NewPlayerMenu.PLAYERDISPLAY_H * CleanYfac_1,
-			DTA_Color, c,
+			DTA_TranslationIndex, mTranslation,
+//			DTA_Color, c,
 			DTA_KeepRatio, mNoPortrait,
 			DTA_Masked, true);
 
