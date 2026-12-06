@@ -58,7 +58,7 @@
 
 class SDLFB : public DFrameBuffer
 {
-	DECLARE_CLASS(SDLFB, DFrameBuffer)
+	typedef DFrameBuffer Super;
 public:
 	SDLFB (int width, int height, bool bgra, bool fullscreen, SDL_Window *oldwin);
 	~SDLFB ();
@@ -82,11 +82,12 @@ public:
 	friend class SDLVideo;
 
 	virtual void SetVSync (bool vsync);
-	virtual void ScaleCoordsFromWindow(SWORD &x, SWORD &y);
+	virtual void ScaleCoordsFromWindow(int16_t &x, int16_t &y);
+	SDL_Window *GetSDLWindow() { return Screen; }
 
 private:
 	PalEntry SourcePalette[256];
-	BYTE GammaTable[3][256];
+	uint8_t GammaTable[3][256];
 	PalEntry Flash;
 	int FlashAmount;
 	float Gamma;
@@ -110,8 +111,6 @@ private:
 
 	SDLFB () {}
 };
-
-IMPLEMENT_CLASS(SDLFB, false, false)
 
 struct MiniModeInfo
 {
@@ -295,7 +294,6 @@ DFrameBuffer *SDLVideo::CreateFrameBuffer (int width, int height, bool bgra, boo
 		fb->Screen = NULL;
 
 		old->GetFlash (flashColor, flashAmount);
-		old->ObjectFlags |= OF_YesReallyDelete;
 		if (screen == old) screen = NULL;
 		delete old;
 	}
