@@ -444,6 +444,16 @@ void FGameConfigFile::DoGlobalSetup ()
 
 				adl_volume_model = 0;
 			}
+			if (last < 222)
+			{
+				auto var = FindCVar("mod_dumb_mastervolume", NULL);
+				if (var != NULL)
+				{
+					UCVarValue v = var->GetGenericRep(CVAR_Float);
+					v.Float /= 4.f;
+					if (v.Float < 1.f) v.Float = 1.f;
+				}
+			}
 		}
 	}
 }
