@@ -1269,7 +1269,7 @@ float ActiveRatio(int width, int height, float *trueratio)
 		17 / 10.0f,
 		5 / 4.0f,
 		17 / 10.0f,
-		21 / 9.0f
+		64 / 27.0f	// 21:9 is actually 64:27 in reality - pow(4/3, 3.0) - https://en.wikipedia.org/wiki/21:9_aspect_ratio
 	};
 
 	float ratio = width / (float)height;

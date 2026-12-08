@@ -40,7 +40,6 @@
 #include "i_video.h"
 #include "c_dispatch.h"
 #include "st_stuff.h"
-#include "x86.h"
 #include "colormatcher.h"
 #include "v_palette.h"
 #include "g_levellocals.h"

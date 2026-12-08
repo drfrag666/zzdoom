@@ -61,6 +61,15 @@
 #include "g_levellocals.h"
 #include "vm.h"
 
+// Defaults to "true" now because "21:9" (actually actually 64:27) screens are becoming more common, it's
+// nonsense that graphics should not be able to actually use that extra screen space.
+
+extern bool setsizeneeded;
+CUSTOM_CVAR(Bool, vid_allowtrueultrawide, true, CVAR_GLOBALCONFIG|CVAR_ARCHIVE|CVAR_NOINITCALL)
+{
+	setsizeneeded = true;
+}
+
 CUSTOM_CVAR(Int, uiscale, 0, CVAR_ARCHIVE | CVAR_NOINITCALL)
 {
 	if (self < 0)
@@ -1231,7 +1240,7 @@ void DCanvas::VirtualToRealCoords(double &x, double &y, double &w, double &h,
 
     // if 21:9 AR, map to 16:9 for all callers.
     // this allows for black bars and stops the stretching of fullscreen images
-    if (myratio > 1.7f) {
+    if ((myratio > 1.7f) && !vid_allowtrueultrawide) {
         myratio = 16.0f / 9.0f;
     }
 

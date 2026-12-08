@@ -305,7 +305,7 @@ void PolyCull::MarkSegmentCulled(angle_t startAngle, angle_t endAngle)
 
 int PolyCull::PointOnSide(const DVector2 &pos, const node_t *node)
 {
-	return DMulScale32(FLOAT2FIXED(pos.Y) - node->y, node->dx, node->x - FLOAT2FIXED(pos.X), node->dy) > 0;
+	return DMulScale(FLOAT2FIXED(pos.Y) - node->y, node->dx, node->x - FLOAT2FIXED(pos.X), node->dy, 32) > 0;
 }
 
 bool PolyCull::CheckBBox(float *bspcoord)
