@@ -568,6 +568,8 @@ FRandom pr_acs ("ACS");
 // SpawnDecal flags
 #define SDF_ABSANGLE		1
 #define SDF_PERMANENT		2
+#define SDF_FIXED_ZOFF		4
+#define SDF_FIXED_DISTANCE	8
 
 // GetArmorInfo
 enum
@@ -6053,7 +6055,7 @@ doplaysound:			if (funcIndex == ACSF_PlayActorSound)
             }
 
 		case ACSF_SpawnDecal:
-			// int SpawnDecal(int tid, str decalname, int flags, fixed angle, int zoffset, int distance)
+			// int SpawnDecal(int tid, str decalname, int flags, fixed angle, int|fixed zoffset, int|fixed distance)
 			// Returns number of decals spawned (not including spreading)
 			{
 				int count = 0;
@@ -6062,8 +6064,8 @@ doplaysound:			if (funcIndex == ACSF_PlayActorSound)
 				{
 					int flags = (argCount > 2) ? args[2] : 0;
 					DAngle angle = ACSToAngle((argCount > 3) ? args[3] : 0);
-					int zoffset = (argCount > 4) ? args[4]: 0;
-					int distance = (argCount > 5) ? args[5] : 64;
+					double zoffset = (argCount > 4) ? ((flags & SDF_FIXED_ZOFF) ? ACSToDouble(args[4]) : args[4]) : 0;
+					double distance = (argCount > 5) ? ((flags & SDF_FIXED_DISTANCE) ? ACSToDouble(args[5]) : args[5]) : 64;
 
 					if (args[0] == 0)
 					{
@@ -8599,7 +8601,7 @@ scriptwait:
 			lookup = Level->Behaviors.LookupString (STACK(1));
 			if (lookup != NULL)
 			{
-				int key1 = 0, key2 = 0;
+				int key1, key2;
 
 				Bindings.GetKeysForCommand ((char *)lookup, &key1, &key2);
 
