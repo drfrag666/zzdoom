@@ -246,7 +246,7 @@ void CalculateCPUSpeed()
 
 	QueryPerformanceFrequency (&freq);
 
-	if (freq.QuadPart != 0)
+	if (freq.QuadPart != 0 && CPU.bRDTSC)
 	{
 		LARGE_INTEGER count1, count2;
 		cycle_t ClockCalibration;

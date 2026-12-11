@@ -207,6 +207,9 @@ FString DumpCPUInfo(const CPUInfo *cpu)
 				cpu->Family, cpu->Model, cpu->Stepping);
 		}
 		out.AppendFormat("  Features:");
+		if (cpu->bMMX)			out += (" MMX");
+		if (cpu->bMMXPlus)		out += (" MMX+");
+		if (cpu->bSSE)			out += (" SSE");
 		if (cpu->bSSE2)			out += (" SSE2");
 		if (cpu->bSSE3)			out += (" SSE3");
 		if (cpu->bSSSE3)		out += (" SSSE3");

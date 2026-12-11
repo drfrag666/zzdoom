@@ -97,6 +97,9 @@ private:
 #else
 
 // Windows and macOS
+#ifndef _M_ARM
+#include "x86.h"
+#endif
 
 extern double PerfToSec, PerfToMillisec;
 
@@ -108,7 +111,13 @@ extern "C" unsigned __int64 __rdtsc(void);
 #pragma intrinsic(__rdtsc)
 inline unsigned __int64 rdtsc()
 {
-	return __rdtsc();
+#ifndef _M_X64
+	if (CPU.bRDTSC)
+#endif
+	{
+		return __rdtsc();
+	}
+	return 0;
 }
 #elif defined(_MSC_VER) && defined(_M_ARM64)
 #include <intrin.h>
