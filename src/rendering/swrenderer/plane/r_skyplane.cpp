@@ -58,12 +58,55 @@ extern int skyoffset;
 
 CVAR(Bool, r_linearsky, false, CVAR_ARCHIVE | CVAR_GLOBALCONFIG);
 EXTERN_CVAR(Int, r_skymode)
+EXTERN_CVAR(Bool, cl_oldfreelooklimit)
 
 namespace swrenderer
 {
 	RenderSkyPlane::RenderSkyPlane(RenderThread *thread)
 	{
 		Thread = thread;
+		auto Level = Thread->Viewport->Level();
+
+		auto skytex1 = TexMan(Level->skytexture1, true);
+		auto skytex2 = TexMan(Level->skytexture2, true);
+
+		if (skytex1 == nullptr)
+			return;
+
+		skytexturemid = 0;
+		int skyheight = skytex1->GetScaledHeight();
+		skyoffset = cl_oldfreelooklimit? 0 : skyheight == 256? 166 : skyheight >= 240? 150 : skyheight >= 200? 110 : 138;
+		if (skyheight >= 128 && skyheight < 200)
+		{
+			skytexturemid = -28;
+		}
+		else if (skyheight >= 200)
+		{
+			skytexturemid = (200 - skyheight) * skytex1->Scale.Y +((r_skymode == 2 && !(Level->flags & LEVEL_FORCETILEDSKY)) ? skytex1->SkyOffset : 0);
+		}
+
+		if (viewwidth != 0 && viewheight != 0)
+		{
+			skyiscale = float(r_Yaspect / freelookviewheight);
+			skyscale = freelookviewheight / r_Yaspect;
+
+			skyiscale *= float(thread->Viewport->viewpoint.FieldOfView.Degrees / 90.);
+			skyscale *= float(90. / thread->Viewport->viewpoint.FieldOfView.Degrees);
+		}
+
+		if (Level->skystretch)
+		{
+			skyscale *= (double)(SKYSTRETCH_HEIGHT + skyoffset) / skyheight;
+			skyiscale *= skyheight / (float)(SKYSTRETCH_HEIGHT + skyoffset);
+			skytexturemid *= skyheight / (double)(SKYSTRETCH_HEIGHT + skyoffset);
+		}
+
+		// The standard Doom sky texture is 256 pixels wide, repeated 4 times over 360 degrees,
+		// giving a total sky width of 1024 pixels. So if the sky texture is no wider than 1024,
+		// we map it to a cylinder with circumfrence 1024. For larger ones, we use the width of
+		// the texture as the cylinder's circumfrence.
+		sky1cyl = MAX(skytex1->GetWidth(), fixed_t(skytex1->Scale.X * 1024));
+		sky2cyl = MAX(skytex2->GetWidth(), fixed_t(skytex2->Scale.Y * 1024));
 	}
 
 	void RenderSkyPlane::Render(VisiblePlane *pl)

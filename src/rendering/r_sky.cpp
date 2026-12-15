@@ -43,18 +43,6 @@
 // sky mapping
 //
 FTextureID	skyflatnum;
-double		skytexturemid;
-double		skyscale;
-float		skyiscale;
-
-fixed_t		sky1cyl,		sky2cyl;
-
-EXTERN_CVAR(Bool, cl_oldfreelooklimit)
-
-CUSTOM_CVAR(Int, testskyoffset, 0, 0)
-{
-	R_InitSkyMap();
-}
 
 // [RH] Stretch sky texture if not taller than 128 pixels?
 // Also now controls capped skies. 0 = normal, 1 = stretched, 2 = capped
@@ -64,7 +52,6 @@ CUSTOM_CVAR (Int, r_skymode, 2, CVAR_ARCHIVE|CVAR_NOINITCALL)
 }
 
 
-int			freelookviewheight;
 int 		skyoffset;
 
 //==========================================================================
@@ -98,7 +85,7 @@ void InitSkyMap(FLevelLocals *Level)
 
 	if ((Level->flags & LEVEL_DOUBLESKY) && skytex1->GetHeight() != skytex2->GetHeight())
 	{
-		Printf (TEXTCOLOR_BOLD "Both sky textures must be the same height." TEXTCOLOR_NORMAL "\n");
+		Printf(TEXTCOLOR_BOLD "Both sky textures must be the same height." TEXTCOLOR_NORMAL "\n");
 		Level->flags &= ~LEVEL_DOUBLESKY;
 		Level->skytexture1 = Level->skytexture2;
 	}
@@ -121,39 +108,6 @@ void InitSkyMap(FLevelLocals *Level)
 		&& skyheight >= 128 && skyheight <= 256
 		&& Level->IsFreelookAllowed()
 		&& !(Level->flags & LEVEL_FORCETILEDSKY)) ? 1 : 0;
-	skyoffset = cl_oldfreelooklimit? 0 : skyheight == 256? 166 : skyheight >= 240? 150 : skyheight >= 200? 110 : 138;
-	skytexturemid = 0;
-	if (skyheight >= 128 && skyheight < 200)
-	{
-		skytexturemid = -28;
-	}
-	else if (skyheight >= 200)
-	{
-		skytexturemid = (200 - skyheight) * skytex1->Scale.Y +((r_skymode == 2 && !(Level->flags & LEVEL_FORCETILEDSKY)) ? skytex1->SkyOffset + testskyoffset : 0);
-	}
-
-	if (viewwidth != 0 && viewheight != 0)
-	{
-		skyiscale = float(r_Yaspect / freelookviewheight);
-		skyscale = freelookviewheight / r_Yaspect;
-
-		skyiscale *= float(r_viewpoint.FieldOfView.Degrees / 90.);
-		skyscale *= float(90. / r_viewpoint.FieldOfView.Degrees);
-	}
-
-	if (Level->skystretch)
-	{
-		skyscale *= (double)(SKYSTRETCH_HEIGHT + skyoffset) / skyheight;
-		skyiscale *= skyheight / (float)(SKYSTRETCH_HEIGHT + skyoffset);
-		skytexturemid *= skyheight / (double)(SKYSTRETCH_HEIGHT + skyoffset);
-	}
-
-	// The standard Doom sky texture is 256 pixels wide, repeated 4 times over 360 degrees,
-	// giving a total sky width of 1024 pixels. So if the sky texture is no wider than 1024,
-	// we map it to a cylinder with circumfrence 1024. For larger ones, we use the width of
-	// the texture as the cylinder's circumfrence.
-	sky1cyl = MAX(skytex1->GetWidth(), fixed_t(skytex1->Scale.X * 1024));
-	sky2cyl = MAX(skytex2->GetWidth(), fixed_t(skytex2->Scale.Y * 1024));
 }
 
 void R_InitSkyMap()

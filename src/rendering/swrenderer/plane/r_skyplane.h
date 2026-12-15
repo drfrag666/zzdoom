@@ -41,6 +41,11 @@ namespace swrenderer
 		void DrawSkyColumnStripe(int start_x, int y1, int y2, double scale, double texturemid, double yrepeat);
 		void DrawSkyColumn(int start_x, int y1, int y2);
 
+		double		skytexturemid;
+		double		skyscale;
+		float		skyiscale;
+		fixed_t		sky1cyl, sky2cyl;
+
 		FTexture *frontskytex = nullptr;
 		FTexture *backskytex = nullptr;
 		angle_t skyflip = 0;

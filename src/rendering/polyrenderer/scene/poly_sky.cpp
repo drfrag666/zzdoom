@@ -30,6 +30,9 @@
 #include "g_levellocals.h"
 #include "polyrenderer/scene/poly_light.h"
 
+EXTERN_CVAR(Float, skyoffset)
+EXTERN_CVAR(Int, r_skymode)
+
 PolySkyDome::PolySkyDome()
 {
 	CreateDome();
@@ -230,7 +233,7 @@ Mat4f PolySkyDome::GLSkyMath()
 
 		float xscale = texw < 1024.f ? floorf(1024.f / float(texw)) : 1.f;
 		float yscale = 1.f;
-		if (texh <= 128 && (level.flags & LEVEL_FORCETILEDSKY))
+		if (texh <= 128 && (PolyRenderer::Instance()->Level->flags & LEVEL_FORCETILEDSKY))
 		{
 			modelMatrix = modelMatrix * Mat4f::Translate(0.f, 0.f, (-40 + tex->SkyOffset + skyoffset)*skyoffsetfactor);
 			modelMatrix = modelMatrix * Mat4f::Scale(1.f, 1.f, 1.2f * 1.17f);
@@ -280,11 +283,56 @@ Mat4f PolySkyDome::GLSkyMath()
 
 void PolySkySetup::Update()
 {
-	FTextureID sky1tex, sky2tex;
-	double frontdpos = 0, backdpos = 0;
+	double skytexturemid = 0.0;
+	double skyscale = 0.0;
+	float skyiscale = 0.0f;
+	fixed_t sky1cyl = 0, sky2cyl = 0;
 	auto Level = PolyRenderer::Instance()->Level;
 
-	if ((level.flags & LEVEL_SWAPSKIES) && !(level.flags & LEVEL_DOUBLESKY))
+	auto skytex1 = TexMan(Level->skytexture1, true);
+	auto skytex2 = TexMan(Level->skytexture2, true);
+
+	if (skytex1)
+	{
+		skytexturemid = 0;
+		int skyheight = skytex1->GetScaledHeight();
+		if (skyheight >= 128 && skyheight < 200)
+		{
+			skytexturemid = -28;
+		}
+		else if (skyheight > 200)
+		{
+			skytexturemid = (200 - skyheight) * skytex1->Scale.Y + ((r_skymode == 2 && !(Level->flags & LEVEL_FORCETILEDSKY)) ? skytex1->SkyOffset : 0);
+		}
+
+		if (viewwidth != 0 && viewheight != 0)
+		{
+			skyiscale = float(r_Yaspect / freelookviewheight);
+			skyscale = freelookviewheight / r_Yaspect;
+
+			skyiscale *= float(PolyRenderer::Instance()->Viewpoint.FieldOfView.Degrees / 90.);
+			skyscale *= float(90. / PolyRenderer::Instance()->Viewpoint.FieldOfView.Degrees);
+		}
+
+		if (Level->skystretch)
+		{
+			skyscale *= (double)SKYSTRETCH_HEIGHT / skyheight;
+			skyiscale *= skyheight / (float)SKYSTRETCH_HEIGHT;
+			skytexturemid *= skyheight / (double)SKYSTRETCH_HEIGHT;
+		}
+
+		// The standard Doom sky texture is 256 pixels wide, repeated 4 times over 360 degrees,
+		// giving a total sky width of 1024 pixels. So if the sky texture is no wider than 1024,
+		// we map it to a cylinder with circumfrence 1024. For larger ones, we use the width of
+		// the texture as the cylinder's circumfrence.
+		sky1cyl = MAX(skytex1->GetWidth(), fixed_t(skytex1->Scale.X * 1024));
+		sky2cyl = MAX(skytex2->GetWidth(), fixed_t(skytex2->Scale.Y * 1024));
+	}
+
+	FTextureID sky1tex, sky2tex;
+	double frontdpos = 0, backdpos = 0;
+
+	if ((PolyRenderer::Instance()->Level->flags & LEVEL_SWAPSKIES) && !(PolyRenderer::Instance()->Level->flags & LEVEL_DOUBLESKY))
 	{
 		sky1tex = Level->skytexture2;
 	}
@@ -302,7 +350,7 @@ void PolySkySetup::Update()
 	{	// use sky1
 	sky1:
 		frontskytex = TexMan(sky1tex, true);
-		if (level.flags & LEVEL_DOUBLESKY)
+		if (PolyRenderer::Instance()->Level->flags & LEVEL_DOUBLESKY)
 			backskytex = TexMan(sky2tex, true);
 		else
 			backskytex = nullptr;
@@ -323,7 +371,7 @@ void PolySkySetup::Update()
 	else
 	{	// MBF's linedef-controlled skies
 		// Sky Linedef
-		const line_t *l = &level.lines[(sectorSky & ~PL_SKYFLAT) - 1];
+		const line_t *l = &PolyRenderer::Instance()->Level->lines[(sectorSky & ~PL_SKYFLAT) - 1];
 
 		// Sky transferred from first sidedef
 		const side_t *s = l->sidedef[0];
@@ -331,7 +379,7 @@ void PolySkySetup::Update()
 
 		// Texture comes from upper texture of reference sidedef
 		// [RH] If swapping skies, then use the lower sidedef
-		if (level.flags & LEVEL_SWAPSKIES && s->GetTexture(side_t::bottom).isValid())
+		if (PolyRenderer::Instance()->Level->flags & LEVEL_SWAPSKIES && s->GetTexture(side_t::bottom).isValid())
 		{
 			pos = side_t::bottom;
 		}

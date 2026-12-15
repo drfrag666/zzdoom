@@ -33,10 +33,6 @@
 struct FLevelLocals;
 
 extern FTextureID	skyflatnum;
-extern fixed_t		sky1cyl,		sky2cyl;
-extern double	skytexturemid;
-extern float	skyiscale;
-extern double	skyscale;
 extern int		freelookviewheight;
 
 #define SKYSTRETCH_HEIGHT 228
