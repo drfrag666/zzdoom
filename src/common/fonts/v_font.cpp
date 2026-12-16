@@ -714,32 +714,6 @@ void V_InitFonts()
 {
 	V_InitCustomFonts();
 
-	// hack for fake fonts
-	if (!(NewSmallFont = V_GetFont("NewSmallFont", "SMALLFNT")))
-	{
-		if (fileSystem.CheckNumForName ("FONTA_S") >= 0)
-		{
-			NewSmallFont = new FFont("NewSmallFont", "FONTA%02u", "defsmallfont", HU_FONTSTART, HU_FONTSIZE, 1, -1);
-			SmallFont->SetCursor('[');
-		}
-		else if (fileSystem.CheckNumForName ("STCFN033", ns_graphics) >= 0)
-		{
-			NewSmallFont = new FFont("NewSmallFont", "STCFN%.3d", "defsmallfont", HU_FONTSTART, HU_FONTSIZE, HU_FONTSTART, -1);
-		}
-	}
-
-	if (!(NewConsoleFont = V_GetFont("NewConsoleFont", "CONFONT")))
-	{
-		NewConsoleFont = ConFont;
-	}
-
-	if (NewSmallFont == nullptr)
-	{
-		NewSmallFont = SmallFont;
-	}
-
-	CurrentConsoleFont = NewConsoleFont;
-
 	// load the heads-up font
 	if (!(SmallFont = V_GetFont("SmallFont", "SMALLFNT")))
 	{
@@ -870,6 +844,32 @@ void V_InitFonts()
 	{
 		BigFont = OriginalBigFont;
 	}
+
+	// hack for fake fonts
+	if (!(NewSmallFont = V_GetFont("NewSmallFont", "SMALLFNT")))
+	{
+		if (fileSystem.CheckNumForName ("FONTA_S") >= 0)
+		{
+			NewSmallFont = new FFont("NewSmallFont", "FONTA%02u", "defsmallfont", HU_FONTSTART, HU_FONTSIZE, 1, -1);
+			SmallFont->SetCursor('[');
+		}
+		else if (fileSystem.CheckNumForName ("STCFN033", ns_graphics) >= 0)
+		{
+			NewSmallFont = new FFont("NewSmallFont", "STCFN%.3d", "defsmallfont", HU_FONTSTART, HU_FONTSIZE, HU_FONTSTART, -1);
+		}
+	}
+
+	if (!(NewConsoleFont = V_GetFont("NewConsoleFont", "CONFONT")))
+	{
+		NewConsoleFont = ConFont;
+	}
+
+	if (NewSmallFont == nullptr)
+	{
+		NewSmallFont = SmallFont;
+	}
+
+	CurrentConsoleFont = NewConsoleFont;
 	AlternativeSmallFont = OriginalSmallFont;
 	AlternativeBigFont = OriginalBigFont;
 }
