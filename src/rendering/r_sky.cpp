@@ -52,8 +52,6 @@ CUSTOM_CVAR (Int, r_skymode, 2, CVAR_ARCHIVE|CVAR_NOINITCALL)
 }
 
 
-int 		skyoffset;
-
 //==========================================================================
 //
 // R_InitSkyMap
