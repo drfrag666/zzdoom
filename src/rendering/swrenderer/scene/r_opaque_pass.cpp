@@ -518,7 +518,7 @@ namespace swrenderer
 		sector_t *frontsector = FakeFlat(sub->sector, &tempsec, &floorlightlevel, &ceilinglightlevel, nullptr, 0, 0, 0, 0);
 
 		// [RH] set foggy flag
-		bool foggy = level.fadeto || frontsector->Colormap.FadeColor || (level.flags & LEVEL_HASFADETABLE);
+		bool foggy = Level->fadeto || frontsector->Colormap.FadeColor || (Level->flags & LEVEL_HASFADETABLE);
 
 		// kg3D - fake lights
 		CameraLight *cameraLight = CameraLight::Instance();
@@ -821,21 +821,21 @@ namespace swrenderer
 		}
 	}
 
-	void RenderOpaquePass::RenderScene()
+	void RenderOpaquePass::RenderScene(FLevelLocals *Level)
 	{
 		if (Thread->MainThread)
 			WallCycles.Clock();
 
 		for (uint32_t sub : PvsSubsectors)
 			SubsectorDepths[sub] = 0xffffffff;
-		SubsectorDepths.resize(level.subsectors.Size(), 0xffffffff);
+		SubsectorDepths.resize(Level->subsectors.Size(), 0xffffffff);
 
 		PvsSubsectors.clear();
 		SeenSpriteSectors.clear();
 		SeenActors.clear();
 
 		InSubsector = nullptr;
-		RenderBSPNode(level.HeadNode());	// The head node is the last node output.
+		RenderBSPNode(Level->HeadNode());	// The head node is the last node output.
 
 		if (Thread->MainThread)
 			WallCycles.Unclock();
@@ -849,9 +849,9 @@ namespace swrenderer
 
 	void RenderOpaquePass::RenderBSPNode(void *node)
 	{
-		if (level.nodes.Size() == 0)
+		if (Thread->Viewport->Level()->nodes.Size() == 0)
 		{
-			RenderSubsector(&level.subsectors[0]);
+			RenderSubsector(&Thread->Viewport->Level()->subsectors[0]);
 			return;
 		}
 		while (!((size_t)node & 1))  // Keep going until found a subsector
