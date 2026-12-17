@@ -148,6 +148,7 @@
 #define IDC_WELCOME_FULLSCREEN          4022
 #define IDC_WELCOME_NOAUTOLOAD          4023
 #define IDC_WELCOME_LIGHTS              4024
+#define IDC_WELCOME_WIDESCREEN          1087
 
 // Next default values for new objects
 // 
