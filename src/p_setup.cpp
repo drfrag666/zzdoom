@@ -362,7 +362,7 @@ void P_FreeLevelData ()
 	FCanvasTextureInfo::EmptyList();
 	R_FreePastViewers();
 
-	Renderer->CleanLevelData();
+	if (Renderer) Renderer->CleanLevelData();
 
 	for (auto Level : AllLevels())
 	{
